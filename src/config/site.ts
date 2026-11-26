@@ -1,8 +1,8 @@
 export const site = {
-  name: 'Final Brasileira da Maratona SBC de Programação 2027',
+  name: '32ª Maratona SBC de Programação',
   shortName: 'Maratona SBC 2027',
   description:
-    'Final Brasileira da Maratona SBC de Programação 2027, em Brasília — DF.',
+    '32ª Maratona SBC de Programação, em Brasília — DF, na Universidade de Brasília.',
   locale: 'pt-BR',
   city: 'Brasília — DF',
   venue: 'Universidade de Brasília (UnB)',

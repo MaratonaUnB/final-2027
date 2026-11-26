@@ -1,0 +1,27 @@
+---
+// Rodapé skyline de Brasília (assinatura gráfica da identidade).
+// SVG gerado por scripts/identidade.mjs; mesma semente = mesmo rodapé.
+// Em telas largas ocupa a largura toda; em telas estreitas mantém a altura e corta nas laterais.
+const src = `${import.meta.env.BASE_URL}identidade/skyline.svg`;
+---
+
+<div
+  class="skyline"
+  style={`background-image: url('${src}')`}
+  role="img"
+  aria-label="Silhuetas de monumentos de Brasília: Congresso, Catedral, Torre de TV, Memorial JK, Museu Nacional e Ponte JK"
+>
+</div>
+
+<style>
+  .skyline {
+    /* viewBox 8000 × 240: larga o bastante para não repetir até ~2600 px */
+    aspect-ratio: 8000 / 240;
+    min-height: 64px;
+    max-height: 80px;
+    width: 100%;
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+    background-position: left bottom;
+  }
+</style>

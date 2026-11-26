@@ -1,86 +1,116 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
-import PixelBlast from '../components/PixelBlast.vue';
+import Skyline from '../components/Skyline.astro';
 import { site } from '../config/site';
+
+const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout>
-  <main class="relative isolate flex min-h-dvh flex-col overflow-hidden">
-    <div class="pixelblast-layer pointer-events-auto absolute inset-0 -z-10">
-      <PixelBlast
-        client:only="vue"
-        variant="square"
-        pixelSize={4}
-        color="#5B8FD9"
-        patternScale={3}
-        patternDensity={1.5}
-        pixelSizeJitter={0.5}
-        enableRipples
-        rippleSpeed={0.4}
-        rippleThickness={0.12}
-        rippleIntensityScale={1.5}
-        speed={0.6}
-        edgeFade={0}
-        transparent
-      />
-    </div>
+  <!-- Fundo: mosaico tom sobre tom da cal, com a onda do Revela do centro para as bordas (public/identidade/fundo-mosaico.svg). -->
+  <div
+    class="fundo-mosaico pointer-events-none fixed inset-0 -z-10"
+    style={`background-image: url('${base}identidade/fundo-mosaico.svg')`}
+    aria-hidden="true"
+  >
+  </div>
 
-    <div class="pointer-events-none absolute inset-0 -z-10 bg-brand-bg/45"></div>
+  <!-- A página cabe numa tela: o quadro central se ajusta ao espaço entre o topo e o rodapé. -->
+  <main class="relative flex h-dvh flex-col">
+    <section class="relative z-10 flex min-h-0 flex-1 items-center justify-center px-4 py-4 sm:px-10">
+      <!-- Campo liso por cima do mosaico: texto nunca direto sobre os azulejos. -->
+      <div class="w-full bg-brand-bg/95 px-5 py-6 ring-1 ring-brand-alt sm:w-fit sm:max-w-full sm:px-10 sm:py-9">
+        <!-- Assinatura horizontal (vertical no celular), seção 4 do CLAUDE.md da identidade, com o 32 se montando. -->
+        <div class="assinatura flex flex-col items-center text-center sm:flex-row sm:text-left">
+          <img
+            src={`${base}identidade/marca-32-monta.svg`}
+            alt=""
+            width="482"
+            height="315"
+            class="simbolo shrink-0"
+          />
+          <div class="texto">
+            <h1 class="font-display font-medium leading-[1.05] text-brand-ink">
+              <span class="sr-only">{site.edition} </span>Maratona SBC<br />de Programação
+            </h1>
+            <p class="apoio font-mono font-medium uppercase text-brand-azulejo">
+              <span class="sm:whitespace-nowrap">{site.edition} Edição · {site.dateLabel}</span><br /><span class="sm:whitespace-nowrap">Universidade de Brasília · Brasília/DF</span>
+            </p>
+          </div>
+        </div>
 
-    <header class="pointer-events-none relative z-10 flex items-center gap-4 px-6 pt-8 sm:px-10">
-      <img
-        src={`${import.meta.env.BASE_URL}logo.svg`}
-        alt="Logo da Maratona SBC de Programação: nuvem, lâmpada, balão e o eixo de Brasília"
-        width="44"
-        height="44"
-        class="size-11 shrink-0"
-      />
-      <p class="text-xs font-medium uppercase tracking-[0.3em] text-brand-muted">
-        {site.edition} Maratona SBC de Programação
-      </p>
-    </header>
+        <div class="mt-6 sm:mt-8">
+          <Countdown target={site.startsAt} label={`Contagem regressiva para a ${site.name}`} />
+        </div>
 
-    <section
-      class="pointer-events-none relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 py-16 sm:px-10"
-    >
-      <h1
-        class="max-w-3xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
-      >
-        Final Brasileira <span class="text-brand-lampada">2027</span>
-      </h1>
-
-      <p class="mt-6 max-w-xl text-pretty text-base text-brand-muted sm:text-lg">
-        {site.city} · {site.venue}
-      </p>
-
-      <p
-        class="mt-2 max-w-xl font-mono text-sm uppercase tracking-[0.15em] text-brand-fg/80 sm:text-base"
-      >
-        {site.dateLabel}
-      </p>
-
-      <div class="mt-12 max-w-2xl">
-        <Countdown target={site.startsAt} label="Contagem regressiva para a Final Brasileira 2027" />
+        <p class="mt-5 text-sm text-brand-ink/75">Mais informações em breve.</p>
       </div>
-
-      <p class="mt-10 text-sm text-brand-muted">
-        Mais informações em breve.
-      </p>
     </section>
 
-    <footer
-      class="pointer-events-none relative z-10 px-6 pb-8 text-xs text-brand-muted sm:px-10"
-    >
-      Universidade de Brasília · Sociedade Brasileira de Computação
+    <!-- Rodapé: skyline sobre a faixa azul (azulejo) com as logos brancas. -->
+    <footer class="relative z-10 shrink-0 bg-brand-bg">
+      <Skyline />
+      <div class="flex items-center justify-center gap-8 bg-brand-azulejo px-6 py-1.5 sm:gap-12">
+        <!-- Altura de cada logo: h-* no celular, sm:h-* a partir de 640 px (h-6 = 24 px, h-8 = 32 px). -->
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-[0.65rem] font-medium uppercase tracking-[0.088em] text-brand-bg sm:text-xs">Organização:</span>
+          <img src={`${base}apoio/unb-branca.png`} alt="UnB, Universidade de Brasília" width="830" height="213" class="logo-unb h-4 w-auto sm:h-5" />
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-[0.65rem] font-medium uppercase tracking-[0.088em] text-brand-bg sm:text-xs">Realização:</span>
+          <img src={`${base}apoio/sbc-branca.png`} alt="SBC, Sociedade Brasileira de Computação" width="319" height="480" class="logo-sbc h-8 w-auto sm:h-10" />
+        </div>
+      </div>
     </footer>
   </main>
 </BaseLayout>
 
 <style>
-  /* astro-island é inline por padrão e zera a altura herdada pelo canvas. */
-  .pixelblast-layer > astro-island {
-    display: block;
-    height: 100%;
+  .fundo-mosaico {
+    background-color: var(--color-brand-bg);
+    /* A onda nasce no centro do SVG: cobrir a tela e manter o centro no centro. */
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+
+  /*
+    Proporções da assinatura horizontal: símbolo 88, folga 34, linhas 30, apoio 12,5
+    (letter-spacing 0,088 em). --k escala tudo junto. O SVG do 32 tem folga de 20/130 da
+    altura do símbolo em volta (para as peças entrarem), compensada com margem negativa.
+  */
+  /* Celular: assinatura vertical (símbolo 130, folga 26). */
+  .assinatura {
+    --k: 0.85;
+    --s: calc(80px * var(--k));
+    gap: calc(26px * var(--k));
+  }
+  .simbolo {
+    height: calc(var(--s) * 170 / 130);
+    width: auto;
+    margin: calc(var(--s) * -20 / 130);
+  }
+  .assinatura h1 {
+    font-size: calc(30px * var(--k));
+  }
+  .apoio {
+    margin-top: calc(12.5px * var(--k) * 0.9);
+    font-size: calc(12.5px * var(--k));
+    letter-spacing: 0.088em;
+    line-height: 1.45;
+  }
+  @media (min-width: 640px) {
+    .assinatura {
+      --k: 1.45;
+      --s: calc(88px * var(--k));
+      gap: calc(34px * var(--k));
+    }
+  }
+  /* Telas baixas (notebook com barra de favoritos): assinatura menor para não rolar. */
+  @media (min-width: 640px) and (max-height: 760px) {
+    .assinatura {
+      --k: 1.15;
+    }
   }
 </style>
