@@ -137,6 +137,9 @@ writeFileSync(join(raiz, 'public/favicon.svg'),
     icones: Object.fromEntries(Object.entries(ICONES).map(([k, v]) => [k, { pecas: v.pecas, extra: v.extra || null }])), grade: linhasGrade(cols, rows, cell, A, P),
     cores: { nuvem: AZ, lampada: C.CORES_BAL.cen, balao: VM } };
   mkdirSync(join(raiz, 'src/data'), { recursive: true });
+  // Ícones pequenos do rodapé, em currentColor (a cor vem do CSS).
+  const { iconeSvg } = await motor('icones.mjs');
+  writeFileSync(join(raiz, 'src/data/icones-mini.json'), JSON.stringify(Object.fromEntries(['nuvem', 'lampada', 'balao'].map(k => [k, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" aria-hidden="true">${iconeSvg(k, 0, 0, 1, 'currentColor', 'mini')}</svg>`]))));
   writeFileSync(join(raiz, 'src/data/fundo-icones.json'), JSON.stringify(dados));
 }
 

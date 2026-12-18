@@ -39,13 +39,13 @@ export function montaFundo(svg, F, { posicoes, cores }) {
   s += F.grade + '</g>';
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.innerHTML = s;
   const $ = id => svg.getElementById ? svg.querySelector('#' + id) : document.getElementById(id);
-  const gira = (ic, a, quartos) => { ic.rot[a] += 90 * quartos; $(`ic${ic.n}p${a}`).style.transform = `rotate(${ic.rot[a]}deg)`; };
+  // falta[a] sai sempre do giro acumulado (quartos que faltam para voltar a 0°), para nunca dessincronizar.
+  const gira = (ic, a, quartos) => { ic.rot[a] += 90 * quartos; ic.falta[a] = (((-ic.rot[a] / 90) % 4) + 4) % 4; $(`ic${ic.n}p${a}`).style.transform = `rotate(${ic.rot[a]}deg)`; };
   const pinta = (ic, c) => $(`ic${ic.n}`).querySelectorAll('path').forEach(p => { p.setAttribute('fill', c); if (p.hasAttribute('stroke')) p.setAttribute('stroke', c); });
-  // Embaralha: cada peça avança 1 a 3 quartos de volta; falta[a] = quartos até encaixar de novo.
+  // Embaralha: cada peça avança 0 a 3 quartos de volta a partir de onde está (pelo menos uma sai do lugar).
   const embaralha = (ic, instantaneo) => {
-    for (let a = 0; a < ic.np; a++) ic.falta[a] = Math.random() < .2 ? 0 : 1 + (Math.random() * 3 | 0);
-    if (ic.falta.every(f => !f)) ic.falta[0] = 2;
-    for (let a = 0; a < ic.np; a++) { const el = $(`ic${ic.n}p${a}`); if (instantaneo) el.style.transition = 'none'; gira(ic, a, (4 - ic.falta[a]) % 4); if (instantaneo) { el.getBoundingClientRect(); el.style.transition = ''; } }
+    for (let a = 0; a < ic.np; a++) { const el = $(`ic${ic.n}p${a}`); if (instantaneo) el.style.transition = 'none'; gira(ic, a, Math.random() < .2 ? 0 : 1 + (Math.random() * 3 | 0)); if (instantaneo) { el.getBoundingClientRect(); el.style.transition = ''; } }
+    if (ic.falta.every(f => !f)) gira(ic, 0, 2);
   };
   if (reduz) { ics.forEach(ic => pinta(ic, ic.cor)); return; }
   ics.forEach(ic => { embaralha(ic, true); ic.estado = 'livre'; });
@@ -53,25 +53,29 @@ export function montaFundo(svg, F, { posicoes, cores }) {
   const recentes = []; let ativo = null, ultimo = null;
   // Intercala: o próximo vem sempre do lado oposto ao último e é de outro tipo de ícone, sorteado.
   const proximo = () => {
-    const oposto = i => !ultimo || (i.lado !== ultimo.lado && i.id !== ultimo.id);
-    let cand = ics.filter(i => oposto(i) && !recentes.includes(i));
-    if (!cand.length) cand = ics.filter(i => oposto(i) && i !== ultimo);
-    if (!cand.length) cand = ics.filter(i => i !== ultimo);
+    // Só entra quem está solto (nunca um ícone que ainda está colorido ou saindo).
+    const livres = ics.filter(i => i.estado === 'livre'), oposto = i => !ultimo || (i.lado !== ultimo.lado && i.id !== ultimo.id);
+    let cand = livres.filter(i => oposto(i) && !recentes.includes(i));
+    if (!cand.length) cand = livres.filter(i => oposto(i) && i !== ultimo);
+    if (!cand.length) cand = livres.filter(i => i !== ultimo);
+    if (!cand.length) { ativo = null; return; }
     ativo = cand[Math.random() * cand.length | 0]; ativo.estado = 'monta'; recentes.push(ativo); if (recentes.length > 4) recentes.shift();
   };
   const COR_MS = 1800;
   const passo = ic => {
+    if (!ativo) proximo();
     if (ic.estado === 'livre') {
-      for (let a = 0; a < ic.np; a++) if (Math.random() < .4) { gira(ic, a, 1); ic.falta[a] = (ic.falta[a] + 3) % 4; }
-      if (ic.falta.every(f => !f)) { gira(ic, 0, 1); ic.falta[0] = 3; }
+      for (let a = 0; a < ic.np; a++) if (Math.random() < .4) gira(ic, a, 1);
+      if (ic.falta.every(f => !f)) gira(ic, 0, 1);
       return;
     }
     if (ic.estado !== 'monta') return;
     // Montagem rápida: falta 3 volta um quarto (−90°), as demais avançam; encaixa em até duas ondas.
-    for (let a = 0; a < ic.np; a++) { const f = ic.falta[a]; if (f === 3) { gira(ic, a, -1); ic.falta[a] = 0; } else if (f) { gira(ic, a, 1); ic.falta[a]--; } }
+    for (let a = 0; a < ic.np; a++) { const f = ic.falta[a]; if (f === 3) gira(ic, a, -1); else if (f) gira(ic, a, 1); }
     if (ic.falta.some(Boolean)) return;
     ic.estado = 'cor';
     setTimeout(() => {
+      if (ic.falta.some(Boolean)) { ic.estado = 'livre'; proximo(); return; } // segurança: só pinta montado
       pinta(ic, ic.cor);
       setTimeout(() => {
         if (ic.id === 'balao') {
@@ -81,10 +85,18 @@ export function montaFundo(svg, F, { posicoes, cores }) {
           g.querySelectorAll('path').forEach(p => p.style.transition = 'none'); pinta(ic, tomC); g.getBoundingClientRect(); g.querySelectorAll('path').forEach(p => p.style.transition = '');
           embaralha(ic, false);
         } else { pinta(ic, tomC); setTimeout(() => embaralha(ic, false), 1000); }
-        ic.estado = 'livre'; ultimo = ic; proximo();
+        ic.estado = 'livre'; ultimo = ic; if (!ativo || ativo === ic || ativo.estado !== 'monta') proximo();
       }, ic.id === 'balao' ? 900 : COR_MS);
     }, GIRO * 1000);
   };
   proximo();
+  // Pedido do rodapé (ícones pequenos): o próximo a se montar é desse tipo, e começa já.
+  addEventListener('f27:icone', e => {
+    const cand = ics.filter(i => i.id === e.detail && i.estado === 'livre');
+    if (!cand.length) return;
+    if (ativo && ativo.estado === 'monta') ativo.estado = 'livre';
+    ativo = cand[Math.random() * cand.length | 0]; ativo.estado = 'monta'; recentes.push(ativo); if (recentes.length > 4) recentes.shift();
+    passo(ativo);
+  });
   ics.forEach(ic => { setTimeout(() => { passo(ic); setInterval(() => passo(ic), ONDA * 1000); }, (ic.chega % ONDA) * 1000); });
 }

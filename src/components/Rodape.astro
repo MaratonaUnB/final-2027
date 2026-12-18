@@ -1,5 +1,13 @@
 ---
 import Skyline from './Skyline.astro';
+import MINI from '../data/icones-mini.json';
+// Os três ícones do caminho de um problema, cada um com uma dica. Clicar monta um igual no fundo da página inicial;
+// o balão ainda solta uma revoada de balões nas três cores, como no placar quando sai um Accepted.
+const icones = [
+  { id: 'nuvem', nome: 'Pensar', dica: 'Pensar. Psiu: digite 3 e 2.' },
+  { id: 'lampada', nome: 'Ter a ideia', dica: 'Tive uma ideia: aquela faixa vermelha lá no canto está escondendo alguma coisa.' },
+  { id: 'balao', nome: 'Accepted', dica: 'Accepted! Clique para comemorar.' },
+] as const;
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -19,5 +27,76 @@ const base = import.meta.env.BASE_URL;
       <a href="#" data-terminal title="32ª edição" class="inline-flex"><img src={`${base}identidade/marca-32a-branca.svg`} alt="32ª" width="276" height="130" class="h-[13px] w-auto opacity-85" /></a>
       <span>Maratona SBC de Programação · Brasília · <span title="2027 é primo. Em binário: 11111101011." class="cursor-help border-b border-dotted">2027</span></span>
       </div>
+    <div class="mini hidden items-center gap-3 lg:absolute lg:right-6 lg:top-1/2 lg:flex lg:-translate-y-1/2">
+      {icones.map((ic) => (
+        <button type="button" class={`mini-ic mini-${ic.id}`} data-icone={ic.id} data-dica={ic.dica} aria-label={`${ic.nome}: ${ic.dica}`} set:html={MINI[ic.id]} />
+      ))}
+    </div>
   </div>
 </footer>
+
+<script>
+  // Revoada: 18 balões nas cores da ICPC sobem do rodapé balançando e somem no alto da tela.
+  const CORES = ['#004275', '#E0B107', '#B22C1B', '#7FA8D1'];
+  function revoada(origem: HTMLElement) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const desenho = origem.querySelector('svg')!.outerHTML, H = innerHeight;
+    for (let n = 0; n < 18; n++) {
+      const el = document.createElement('div'), tam = 28 + Math.random() * 34;
+      el.innerHTML = desenho;
+      Object.assign(el.style, { position: 'fixed', left: `${4 + Math.random() * 92}vw`, top: `${H}px`, width: `${tam * 2 / 3}px`, height: `${tam}px`, color: CORES[n % CORES.length], zIndex: '70', pointerEvents: 'none' });
+      el.querySelector('svg')!.setAttribute('style', 'width:100%;height:100%;display:block');
+      document.body.append(el);
+      const dur = 3800 + Math.random() * 2600, lado = (Math.random() - 0.5) * 120;
+      el.animate([
+        { transform: 'translate(0, 0) rotate(0deg)' },
+        { transform: `translate(${lado * 0.6}px, ${-0.35 * (H + 120)}px) rotate(${lado / 12}deg)`, offset: 0.35 },
+        { transform: `translate(${-lado * 0.4}px, ${-0.7 * (H + 120)}px) rotate(${-lado / 14}deg)`, offset: 0.7 },
+        { transform: `translate(${lado}px, ${-(H + 120)}px) rotate(${lado / 10}deg)` },
+      ], { duration: dur, delay: Math.random() * 900, easing: 'cubic-bezier(.3,0,.6,1)', fill: 'both' }).onfinish = () => el.remove();
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-icone]').forEach((b) =>
+    b.addEventListener('click', () => {
+      dispatchEvent(new CustomEvent('f27:icone', { detail: b.dataset.icone }));
+      if (b.dataset.icone === 'balao') revoada(b);
+      b.classList.add('dito');
+      setTimeout(() => b.classList.remove('dito'), 3500);
+    }),
+  );
+</script>
+
+<style>
+  .mini-ic {
+    position: relative;
+    height: 26px;
+    width: calc(26px * 2 / 3);
+    color: rgb(245 242 234 / 0.8);
+    cursor: pointer;
+    transition: color 0.3s, transform 0.3s;
+  }
+  .mini-ic :global(svg) { width: 100%; height: 100%; display: block; }
+  .mini-nuvem:hover, .mini-nuvem:focus-visible, .mini-nuvem.dito { color: var(--color-brand-ceu-claro); }
+  .mini-lampada:hover, .mini-lampada:focus-visible, .mini-lampada.dito { color: var(--color-brand-ouro); }
+  .mini-balao:hover, .mini-balao:focus-visible, .mini-balao.dito { color: #e0533c; transform: translateY(-3px); }
+  /* A dica aparece num balão de texto acima do ícone. */
+  .mini-ic::after {
+    content: attr(data-dica);
+    position: absolute;
+    right: -6px;
+    bottom: calc(100% + 12px);
+    width: max-content;
+    max-width: 260px;
+    padding: 6px 10px;
+    background: var(--color-brand-ink);
+    color: var(--color-brand-bg);
+    font: 500 11px/1.4 var(--font-mono);
+    letter-spacing: 0.02em;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+  }
+  .mini-ic:hover::after, .mini-ic:focus-visible::after, .mini-ic.dito::after { opacity: 1; transform: none; }
+</style>
