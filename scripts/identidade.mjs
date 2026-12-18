@@ -108,4 +108,36 @@ writeFileSync(join(raiz, 'public/favicon.svg'),
   writeFileSync(join(out, 'marca-32-monta.svg'), svg);
 }
 
+// 5. Marca Candangos e proposta 8 (aprovada em 17/12/2026). Tudo sai do estúdio, que é a fonte única.
+{
+  const { GERADORES } = await motor('pecas.mjs');
+  const { carregarFontes } = await motor('texto.mjs');
+  const C = await motor('candangos.mjs');
+  const { n32aInner, N32A_W, N32A_H } = await motor('n32a.mjs');
+  const { ICONES } = await motor('icones.mjs');
+  const { readFileSync } = await import('node:fs');
+  await carregarFontes(f => readFileSync(join(ident, 'estudio/public/fontes', f)));
+  const AZ = C.CORES_CAND.azul, VM = C.CORES_BAL.dir;
+  const gc = GERADORES.find(g => g.id === 'candangos'), pd = Object.fromEntries(gc.params.map(q => [q.k, q.d]));
+  // Assinatura horizontal com o 32ª estilizado no nome (padrão do gerador), sem fundo, margem curta.
+  writeFileSync(join(out, 'marca-h.svg'), gc.render({ ...pd, modo: 'h', fundo: 'nenhum', margem: 0.06 }, P).svg);
+  // 32ª sozinho: bicolor (404) e branco (fita e rodapé).
+  const s32 = (a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N32A_W} ${N32A_H}" width="${N32A_W}" height="${N32A_H}">${n32aInner(a, b)}</svg>`;
+  writeFileSync(join(out, 'marca-32a.svg'), s32(AZ, VM));
+  writeFileSync(join(out, 'marca-32a-branca.svg'), s32('#FFFFFF', '#FFFFFF'));
+  // Favicon: só os balões, fios grossos (marca secundária).
+  const fb = FIG.baloes, cb = [C.CORES_BAL.esq, C.CORES_BAL.cen, C.CORES_BAL.dir];
+  writeFileSync(join(raiz, 'public/favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -2 300 304">${fb.items.map(it => `<path d="${it.d}" fill="${cb[it.c]}"/>`).join('')}</svg>`);
+  // Skyline nas cores da marca nova (monumentos em azul ICPC).
+  writeFileSync(join(out, 'skyline.svg'), readFileSync(join(out, 'skyline.svg'), 'utf8').replaceAll(P.fg[0], AZ));
+  // Dados do fundo com ícones: o mesmo mosaico tom sobre tom (A, acima), as peças e os ícones aprovados.
+  const Wf = 1920, Hf = 1080, { cell, cols, rows, cs } = celulasMosaico(Wf, Hf, P, A);
+  const usadas = [...new Set([...cs.map(c => c.p), 'P', 'Q', 'S', 'I', 'D', 'U'])];
+  const dados = { W: Wf, H: Hf, cell, cols, rows, bg: P.bg, cel: cs.map(c => [c.i, c.j, c.p, c.r, c.show ? 1 : 0, c.c]), PR: Object.fromEntries(usadas.map(q => [q, PR[q]])),
+    icones: Object.fromEntries(Object.entries(ICONES).map(([k, v]) => [k, { pecas: v.pecas, extra: v.extra || null }])), grade: linhasGrade(cols, rows, cell, A, P),
+    cores: { nuvem: AZ, lampada: C.CORES_BAL.cen, balao: VM } };
+  mkdirSync(join(raiz, 'src/data'), { recursive: true });
+  writeFileSync(join(raiz, 'src/data/fundo-icones.json'), JSON.stringify(dados));
+}
+
 console.log('ok', { fundo: [fundo.W, fundo.H], skyline: [W, H], marca: [m.w, m.h] }, P.bg);

@@ -1,0 +1,38 @@
+---
+// Easter egg do 32: fita no canto e janela de terminal (lógica em src/scripts/terminal.js).
+const base = import.meta.env.BASE_URL;
+---
+
+<button class="fita" id="fita" type="button" title="Clique (ou digite 3 e 2)" aria-label="32ª edição: abrir o terminal">
+  <img src={`${base}identidade/marca-32a-branca.svg`} alt="32ª" width="276" height="130" />EDIÇÃO
+</button>
+<div class="term" id="term">
+  <div class="janela" role="dialog" aria-modal="true" aria-label="Terminal">
+    <div class="barra"><i></i><i></i><i></i><span>final@2027: ~</span></div>
+    <pre class="arte" id="arte" aria-hidden="true"></pre>
+    <pre id="saida" aria-live="polite"></pre>
+  </div>
+</div>
+
+<script>
+  import { iniciaTerminal } from '../scripts/terminal.js';
+  iniciaTerminal();
+</script>
+
+<style is:global>
+.fita{position:fixed;top:38px;right:-74px;width:280px;z-index:20;transform:rotate(45deg);background:var(--color-brand-verm);color:#fff;font:700 12px var(--font-mono);letter-spacing:.14em;padding:7px 0;display:flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;border:0;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.fita img{height:17px;width:auto}
+.term{position:fixed;inset:0;background:rgba(14,17,22,.55);display:none;place-items:center;z-index:60}
+.term.on{display:grid}
+.janela{width:min(760px,94vw);background:#0e1116;color:#d7dae0;box-shadow:0 20px 60px rgba(0,0,0,.45);border-radius:10px;overflow:hidden;font:500 14px/1.45 var(--font-mono)}
+.janela .barra{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#1a1f27;color:#8b93a1;font-size:12px}
+.janela .barra i{width:11px;height:11px;border-radius:50%;background:#B22C1B}.janela .barra i:nth-child(2){background:#E0B107}.janela .barra i:nth-child(3){background:#2E7D4F}
+.janela .barra span{margin-left:auto}
+.janela pre{margin:0;padding:18px 20px 22px;white-space:pre-wrap;min-height:320px;font:inherit}
+.janela .p{color:#7FA8D1}.janela .ok{color:#E0B107}.janela .c3{color:#4d8fd6}.janela .c2{color:#e0533c}
+.janela .cur{display:inline-block;width:.6em;background:#B22C1B;animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}
+.janela pre.arte{font-size:12px;line-height:1;letter-spacing:0;min-height:0;padding:22px 20px 0;color:#4d8fd6}
+.janela pre#saida{min-height:0;height:190px;overflow:hidden}
+.janela pre.arte{overflow:hidden;box-sizing:content-box}
+.janela pre.arte span,.janela pre.arte{line-height:12px}
+</style>

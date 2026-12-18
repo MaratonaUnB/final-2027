@@ -1,0 +1,26 @@
+---
+// Fundo fixo da página inicial: mosaico tom sobre tom girando em ondas do centro para as bordas.
+// Em blocos 2×3 ficam as peças da nuvem, da lâmpada e do balão; um ícone por vez se monta, alternando
+// os lados, ganha cor e se desfaz (o balão sobe e deixa as peças em tom). Lógica em src/scripts/fundo-icones.js.
+---
+
+<svg class="fundo-icones" id="fundo-icones" aria-hidden="true"></svg>
+
+<script>
+  import F from '../data/fundo-icones.json';
+  import { montaFundo } from '../scripts/fundo-icones.js';
+  // Blocos 2×3 longe da caixa central: [ícone, coluna, linha] na grade de 25 × 14 células.
+  montaFundo(document.getElementById('fundo-icones'), F, {
+    posicoes: [['balao', 1, 1], ['lampada', 4, 5], ['nuvem', 1, 9], ['nuvem', 22, 1], ['balao', 19, 5], ['lampada', 22, 9]],
+    cores: F.cores,
+  });
+</script>
+
+<style>
+  .fundo-icones {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>

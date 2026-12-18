@@ -16,6 +16,14 @@
   --color-brand-ceu: #4c83c3;
   --color-brand-ipe: #e3a51b;
 
+  /* Marca Candangos (desde 17/12/2026, proposta 8): azul ICPC e as cores dos balões. Ouro só sobre azul;
+     no claro, texto em ouro escuro. */
+  --color-brand-azul: #004275;
+  --color-brand-ouro: #e0b107;
+  --color-brand-ouro-esc: #8f7104;
+  --color-brand-verm: #b22c1b;
+  --color-brand-ceu-claro: #7fa8d1;
+
   --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Urbanist', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;

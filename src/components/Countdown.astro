@@ -6,12 +6,12 @@ interface Props {
 
 const { target, label } = Astro.props;
 
-// Uma cor da paleta por unidade, na ordem do fg da Azulejo clara.
+// Uma cor por unidade: azul ICPC, ouro e vermelho dos balões, e o céu.
 const units = [
-  { key: 'days', label: 'dias', accent: 'bg-brand-azulejo' },
-  { key: 'hours', label: 'horas', accent: 'bg-brand-terra' },
-  { key: 'minutes', label: 'min', accent: 'bg-brand-ceu' },
-  { key: 'seconds', label: 'seg', accent: 'bg-brand-ipe' },
+  { key: 'days', label: 'dias', accent: 'bg-brand-azul' },
+  { key: 'hours', label: 'horas', accent: 'bg-brand-ouro' },
+  { key: 'minutes', label: 'min', accent: 'bg-brand-verm' },
+  { key: 'seconds', label: 'seg', accent: 'bg-brand-ceu-claro' },
 ];
 ---
 
@@ -28,9 +28,9 @@ const units = [
       units.map((unit) => (
         <div class="overflow-hidden bg-brand-alt">
           <div class={`h-1.5 ${unit.accent}`} />
-          <div class="px-2 py-3 sm:px-5 sm:py-4">
+          <div class="px-2 py-2.5 sm:px-4 sm:py-3">
             <div
-              class="font-mono text-2xl font-medium tabular-nums tracking-tight text-brand-ink sm:text-5xl"
+              class="font-mono text-2xl font-medium tabular-nums tracking-tight text-brand-ink sm:text-4xl"
               data-unit={unit.key}
             >
               --

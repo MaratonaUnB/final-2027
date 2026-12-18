@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Rodape from '../components/Rodape.astro';
+import Terminal from '../components/Terminal.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Problema não resolvido">
+  <Terminal />
+  <main class="flex min-h-dvh flex-col">
+    <header class="px-6 py-5 sm:px-10"><a href={base}><img src={`${base}identidade/marca-h.svg`} alt="32ª Maratona SBC de Programação · Brasília 2027" class="h-16 w-auto sm:h-20" /></a></header>
+    <section class="flex flex-1 items-center justify-center px-6 py-10">
+      <div class="e404">
+        <div class="simb"><img src={`${base}identidade/marca-32a.svg`} alt="32ª" width="276" height="130" /><div class="est" id="est" aria-hidden="true"></div></div>
+        <div>
+          <span class="font-mono text-xs font-medium uppercase tracking-[0.088em] text-brand-ouro-esc">Erro 404</span>
+          <h1 class="font-display text-4xl font-semibold text-brand-azul sm:text-5xl">Problema não resolvido</h1>
+          <div class="veredito font-mono">$ submit {Astro.url.pathname}<br />veredito: <b>Wrong Answer</b> · tempo 0.032 s</div>
+          <p>Esta página não está no caderno de problemas. Que tal voltar para o <a class="text-brand-azul underline" href={base}>início</a> e tentar outra submissão?</p>
+        </div>
+      </div>
+    </section>
+    <Rodape />
+  </main>
+</BaseLayout>
+
+<script>
+  // Balão estourado: estilhaços vermelhos e o fio solto.
+  const est = document.getElementById('est');
+  if (est) est.innerHTML = `<svg viewBox="-60 -60 120 170"><g fill="#B22C1B">${[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => `<path transform="rotate(${a}) translate(0 ${-26 - (i % 2) * 8})" d="M-5 0 L0 -16 L5 0Z"/>`).join('')}</g><path d="M0 14 C -10 40, 12 60, 0 84 S -6 100, 2 108" fill="none" stroke="#004275" stroke-width="3" stroke-linecap="round"/></svg>`;
+</script>
+
+<style>
+  .e404 { display: grid; grid-template-columns: auto 1fr; gap: 80px; align-items: center; max-width: 960px; }
+  .simb { position: relative; width: 240px; }
+  .simb img { width: 100%; height: auto; display: block; }
+  .est { position: absolute; right: -58px; top: -70px; width: 64px; transform: rotate(18deg); }
+  .veredito { font-size: 14px; margin: 16px 0; padding: 12px 14px; background: #14171c; color: #e9e4d6; border-left: 4px solid var(--color-brand-verm); }
+  .veredito b { color: #ff8a76; }
+  @media (max-width: 700px) { .e404 { grid-template-columns: 1fr; } .est { right: -20px; } }
+</style>

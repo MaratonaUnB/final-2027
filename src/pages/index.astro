@@ -1,116 +1,76 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
-import Skyline from '../components/Skyline.astro';
+import FundoIcones from '../components/FundoIcones.astro';
+import Terminal from '../components/Terminal.astro';
+import Rodape from '../components/Rodape.astro';
 import { site } from '../config/site';
 
 const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout>
-  <!-- Fundo: mosaico tom sobre tom da cal, com a onda do Revela do centro para as bordas (public/identidade/fundo-mosaico.svg). -->
-  <div
-    class="fundo-mosaico pointer-events-none fixed inset-0 -z-10"
-    style={`background-image: url('${base}identidade/fundo-mosaico.svg')`}
-    aria-hidden="true"
-  >
-  </div>
-
-  <!-- A página cabe numa tela: o quadro central se ajusta ao espaço entre o topo e o rodapé. -->
-  <main class="relative flex h-dvh flex-col">
-    <section class="relative z-10 flex min-h-0 flex-1 items-center justify-center px-4 py-4 sm:px-10">
+  <Terminal />
+  <!-- A página cabe numa tela: a caixa central se ajusta ao espaço entre o topo e o rodapé. -->
+  <main class="relative flex h-dvh flex-col overflow-hidden">
+    <section class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-4">
+      <FundoIcones />
       <!-- Campo liso por cima do mosaico: texto nunca direto sobre os azulejos. -->
-      <div class="w-full bg-brand-bg/95 px-5 py-6 ring-1 ring-brand-alt sm:w-fit sm:max-w-full sm:px-10 sm:py-9">
-        <!-- Assinatura horizontal (vertical no celular), seção 4 do CLAUDE.md da identidade, com o 32 se montando. -->
-        <div class="assinatura flex flex-col items-center text-center sm:flex-row sm:text-left">
-          <img
-            src={`${base}identidade/marca-32-monta.svg`}
-            alt=""
-            width="482"
-            height="315"
-            class="simbolo shrink-0"
-          />
-          <div class="texto">
-            <h1 class="font-display font-medium leading-[1.05] text-brand-ink">
-              <span class="sr-only">{site.edition} </span>Maratona SBC<br />de Programação
-            </h1>
-            <p class="apoio font-mono font-medium uppercase text-brand-azulejo">
-              <span class="sm:whitespace-nowrap">{site.edition} Edição · {site.dateLabel}</span><br /><span class="sm:whitespace-nowrap">Universidade de Brasília · Brasília/DF</span>
-            </p>
-          </div>
+      <div class="cartao relative flex flex-col items-center bg-brand-bg/95 text-center ring-1 ring-brand-alt">
+        <img
+          src={`${base}identidade/marca-h.svg`}
+          alt={`${site.name} · Brasília 2027`}
+          class="marca"
+        />
+        <!-- As duas frases se alternam no mesmo lugar. -->
+        <div class="frases" aria-live="polite">
+          <p class="fr on font-display font-semibold text-brand-azul">Brasília vai encher<br />o céu de <em>balões</em>.</p>
+          <p class="fr font-display font-semibold text-brand-azul">Mais informações<br />em breve.</p>
         </div>
-
-        <div class="mt-6 sm:mt-8">
+        <p class="apoio font-mono font-medium uppercase text-brand-azul">{site.dateLabel} · Universidade de Brasília</p>
+        <div class="w-full max-w-[520px]">
           <Countdown target={site.startsAt} label={`Contagem regressiva para a ${site.name}`} />
         </div>
-
-        <p class="mt-5 text-sm text-brand-ink/75">Mais informações em breve.</p>
       </div>
     </section>
-
-    <!-- Rodapé: skyline sobre a faixa azul (azulejo) com as logos brancas. -->
-    <footer class="relative z-10 shrink-0 bg-brand-bg">
-      <Skyline />
-      <div class="flex items-center justify-center gap-8 bg-brand-azulejo px-6 py-1.5 sm:gap-12">
-        <!-- Altura de cada logo: h-* no celular, sm:h-* a partir de 640 px (h-6 = 24 px, h-8 = 32 px). -->
-        <div class="flex items-center gap-3">
-          <span class="font-mono text-[0.65rem] font-medium uppercase tracking-[0.088em] text-brand-bg sm:text-xs">Organização:</span>
-          <img src={`${base}apoio/unb-branca.png`} alt="UnB, Universidade de Brasília" width="830" height="213" class="logo-unb h-4 w-auto sm:h-5" />
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="font-mono text-[0.65rem] font-medium uppercase tracking-[0.088em] text-brand-bg sm:text-xs">Realização:</span>
-          <img src={`${base}apoio/sbc-branca.png`} alt="SBC, Sociedade Brasileira de Computação" width="319" height="480" class="logo-sbc h-8 w-auto sm:h-10" />
-        </div>
-      </div>
-    </footer>
+    <Rodape />
   </main>
 </BaseLayout>
 
-<style>
-  .fundo-mosaico {
-    background-color: var(--color-brand-bg);
-    /* A onda nasce no centro do SVG: cobrir a tela e manter o centro no centro. */
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
-  }
+<script>
+  const frs = document.querySelectorAll('.frases .fr');
+  let fi = 0;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(() => { frs[fi].classList.remove('on'); fi = (fi + 1) % frs.length; frs[fi].classList.add('on'); }, 5000);
+</script>
 
-  /*
-    Proporções da assinatura horizontal: símbolo 88, folga 34, linhas 30, apoio 12,5
-    (letter-spacing 0,088 em). --k escala tudo junto. O SVG do 32 tem folga de 20/130 da
-    altura do símbolo em volta (para as peças entrarem), compensada com margem negativa.
-  */
-  /* Celular: assinatura vertical (símbolo 130, folga 26). */
-  .assinatura {
-    --k: 0.85;
-    --s: calc(80px * var(--k));
-    gap: calc(26px * var(--k));
+<style>
+  .cartao {
+    padding: clamp(24px, 4dvh, 44px) clamp(22px, 5vw, 64px);
+    gap: clamp(12px, 2.2dvh, 22px);
+    max-width: min(760px, 100%);
   }
-  .simbolo {
-    height: calc(var(--s) * 170 / 130);
+  .marca {
+    height: clamp(96px, 15dvh, 160px);
     width: auto;
-    margin: calc(var(--s) * -20 / 130);
+    max-width: 100%;
   }
-  .assinatura h1 {
-    font-size: calc(30px * var(--k));
+  .frases { display: grid; }
+  .frases .fr {
+    grid-area: 1 / 1;
+    margin: 0;
+    font-size: clamp(26px, 3.2vw, 42px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.8s, transform 0.8s;
   }
-  .apoio {
-    margin-top: calc(12.5px * var(--k) * 0.9);
-    font-size: calc(12.5px * var(--k));
-    letter-spacing: 0.088em;
-    line-height: 1.45;
-  }
-  @media (min-width: 640px) {
-    .assinatura {
-      --k: 1.45;
-      --s: calc(88px * var(--k));
-      gap: calc(34px * var(--k));
-    }
-  }
-  /* Telas baixas (notebook com barra de favoritos): assinatura menor para não rolar. */
-  @media (min-width: 640px) and (max-height: 760px) {
-    .assinatura {
-      --k: 1.15;
-    }
+  .frases .fr.on { opacity: 1; transform: none; }
+  .frases em { font-style: normal; color: var(--color-brand-verm); }
+  .apoio { margin: 0; font-size: 13px; letter-spacing: 0.088em; }
+  @media (max-width: 600px) {
+    .marca { height: auto; width: 100%; }
+    .apoio { font-size: 11px; }
   }
 </style>

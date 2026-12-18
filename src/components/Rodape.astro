@@ -1,0 +1,23 @@
+---
+import Skyline from './Skyline.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<!-- Rodapé: skyline sobre a faixa azul ICPC com as logos brancas e a linha do 32ª (easter egg): no canto esquerdo a partir de 1024 px; abaixo das logos em telas menores. -->
+<footer class="relative z-10 shrink-0 bg-brand-bg">
+  <Skyline />
+  <div class="relative flex flex-wrap items-center justify-center gap-x-8 gap-y-1 bg-brand-azul px-6 py-1.5 sm:gap-x-12">
+    <div class="flex items-center gap-3">
+      <span class="font-mono text-[0.65rem] font-medium uppercase tracking-[0.088em] text-brand-bg sm:text-xs">Organização:</span>
+      <img src={`${base}apoio/unb-branca.png`} alt="UnB, Universidade de Brasília" width="830" height="213" class="h-4 w-auto sm:h-5" />
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="font-mono text-[0.65rem] font-medium uppercase tracking-[0.088em] text-brand-bg sm:text-xs">Realização:</span>
+      <img src={`${base}apoio/sbc-branca.png`} alt="SBC, Sociedade Brasileira de Computação" width="319" height="480" class="h-8 w-auto sm:h-10" />
+    </div>
+    <div class="rd32 flex w-full items-center justify-center gap-2 font-mono lg:absolute lg:left-6 lg:top-1/2 lg:w-auto lg:-translate-y-1/2 lg:justify-start whitespace-nowrap text-[0.6rem] sm:text-[0.65rem] font-medium tracking-[0.08em] text-brand-bg">
+      <a href="#" data-terminal title="32ª edição" class="inline-flex"><img src={`${base}identidade/marca-32a-branca.svg`} alt="32ª" width="276" height="130" class="h-[13px] w-auto opacity-85" /></a>
+      <span>Maratona SBC de Programação · Brasília · <span title="2027 é primo. Em binário: 11111101011." class="cursor-help border-b border-dotted">2027</span></span>
+      </div>
+  </div>
+</footer>
