@@ -98,5 +98,21 @@ export function montaFundo(svg, F, { posicoes, cores }) {
     ativo = cand[Math.random() * cand.length | 0]; ativo.estado = 'monta'; recentes.push(ativo); if (recentes.length > 4) recentes.shift();
     passo(ativo);
   });
+  // Brilho (lâmpada do rodapé): uma onda dourada acende o grid inteiro a partir de um ponto da tela e se apaga.
+  addEventListener('f27:brilho', e => {
+    const m = svg.getScreenCTM(); if (!m) return;
+    const pt = new DOMPoint(e.detail.x, e.detail.y).matrixTransform(m.inverse()), x0 = pt.x + ox, y0 = pt.y + oy;
+    const ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'g');
+    g.setAttribute('transform', `translate(${-ox} ${-oy})`); g.style.pointerEvents = 'none';
+    const dmax = Math.max(...[[0, 0], [cols * cell, 0], [0, rows * cell], [cols * cell, rows * cell]].map(([x, y]) => Math.hypot(x - x0, y - y0)));
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const r = document.createElementNS(ns, 'rect'), d = Math.hypot((i + .5) * cell - x0, (j + .5) * cell - y0) / dmax;
+      r.setAttribute('x', i * cell); r.setAttribute('y', j * cell); r.setAttribute('width', cell); r.setAttribute('height', cell);
+      r.setAttribute('fill', cores.lampada); r.setAttribute('fill-opacity', '.16'); r.setAttribute('stroke', cores.lampada); r.setAttribute('stroke-width', '1.5');
+      r.style.opacity = '0'; g.append(r);
+      r.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: .35, offset: .6 }, { opacity: 0 }], { duration: 1400, delay: d * 1300, easing: 'ease-out', fill: 'both' });
+    }
+    svg.append(g); setTimeout(() => g.remove(), 3000);
+  });
   ics.forEach(ic => { setTimeout(() => { passo(ic); setInterval(() => passo(ic), ONDA * 1000); }, (ic.chega % ONDA) * 1000); });
 }

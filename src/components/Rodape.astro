@@ -2,10 +2,10 @@
 import Skyline from './Skyline.astro';
 import MINI from '../data/icones-mini.json';
 // Os três ícones do caminho de um problema, cada um com uma dica. Clicar monta um igual no fundo da página inicial;
-// o balão ainda solta uma revoada de balões nas três cores, como no placar quando sai um Accepted.
+// a lâmpada acende o grid do fundo numa onda dourada; o balão ainda solta uma revoada de balões nas três cores, como no placar quando sai um Accepted.
 const icones = [
   { id: 'nuvem', nome: 'Pensar', dica: 'Pensar. Psiu: digite 3 e 2.' },
-  { id: 'lampada', nome: 'Ter a ideia', dica: 'Tive uma ideia: aquela faixa vermelha lá no canto está escondendo alguma coisa.' },
+  { id: 'lampada', nome: 'Ter a ideia', dica: 'Tive uma ideia! Clique para acender.' },
   { id: 'balao', nome: 'Accepted', dica: 'Accepted! Clique para comemorar.' },
 ] as const;
 const base = import.meta.env.BASE_URL;
@@ -60,6 +60,7 @@ const base = import.meta.env.BASE_URL;
     b.addEventListener('click', () => {
       dispatchEvent(new CustomEvent('f27:icone', { detail: b.dataset.icone }));
       if (b.dataset.icone === 'balao') revoada(b);
+      if (b.dataset.icone === 'lampada') { const r = b.getBoundingClientRect(); dispatchEvent(new CustomEvent('f27:brilho', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })); }
       b.classList.add('dito');
       setTimeout(() => b.classList.remove('dito'), 3500);
     }),
